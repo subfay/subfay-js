@@ -99,10 +99,12 @@ try {
 
 ```typescript
 // RECOMMENDED: Record an Apple purchase using transactionId (StoreKit 2)
+// Note: customerId is optional now, but will be required in future versions
 await InAppPlatform.recordPurchase({
   storeType: 'Apple',
   storeTransactionId: '1000000123456789', // From StoreKit transaction
-  productId: 'com.app.coins100'
+  productId: 'com.app.coins100',
+  customerId: 'customer-uuid-here' // Optional: Authenticated customer (recommended)
   // No receipt needed! Uses Apple App Store Server API
 });
 
@@ -111,11 +113,13 @@ await InAppPlatform.recordPurchase({
   storeType: 'Apple',
   storeTransactionId: '1000000123456789',
   productId: 'com.app.coins100',
-  receipt: base64ReceiptData // base64-encoded receipt (old method)
+  receipt: base64ReceiptData, // base64-encoded receipt (old method)
+  customerId: 'customer-uuid-here' // Optional but recommended
 });
 
 // The SDK automatically:
 // - Verifies the purchase with Apple using App Store Server API
+// - Validates customer ownership (if customerId provided)
 // - Credits consumable balances
 // - Updates entitlements
 // - Syncs with server
@@ -283,6 +287,7 @@ recordPurchase(data: {
   storeType: 'Apple' | 'Google' | 'Stripe';
   storeTransactionId: string;  // Transaction ID from the store
   productId: string;
+  customerId?: string;         // RECOMMENDED: Authenticated customer ID (will be required in future)
   amount?: number;             // Optional (extracted from store)
   currency?: string;           // Optional (defaults to USD)
   receipt?: string;            // DEPRECATED: Use transactionId only for Apple
