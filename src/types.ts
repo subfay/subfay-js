@@ -1,0 +1,227 @@
+/**
+ * InApp Platform SDK Types
+ * PRD_CustomerData compliant types for customer data and consumable balance tracking
+ */
+
+// ============================================================================
+// Configuration
+// ============================================================================
+
+export interface InAppConfig {
+  /**
+   * API base URL (default: https://api.inappplatform.com)
+   */
+  baseUrl?: string;
+
+  /**
+   * Public API key (pk_*) for client-side operations
+   * or Server API key (sk_*) for server-side operations
+   */
+  apiKey: string;
+
+  /**
+   * Request timeout in milliseconds (default: 30000)
+   */
+  timeout?: number;
+
+  /**
+   * Custom fetch implementation (for Node.js or testing)
+   */
+  fetch?: typeof fetch;
+}
+
+// ============================================================================
+// Customer
+// ============================================================================
+
+export interface Customer {
+  id: string;
+  organizationId: string;
+  primaryExternalId: string;
+  email?: string;
+  phone?: string;
+  displayName?: string;
+  country?: string; // ISO 3166-1 alpha-2
+  locale?: string; // BCP 47
+  firstSeenAt?: string;
+  lastSeenAt?: string;
+  totalSpent: number; // Minor units (cents)
+  totalSpentCurrency: string;
+  customAttributes?: Record<string, unknown>;
+  isActive: boolean;
+  createdAt: string;
+  updatedAt?: string;
+}
+
+export interface IdentifyCustomerRequest {
+  /**
+   * Your app's user ID for this customer
+   */
+  externalId: string;
+
+  /**
+   * Optional: Customer email (will be encrypted at rest)
+   */
+  email?: string;
+
+  /**
+   * Optional: Customer phone (will be encrypted at rest)
+   */
+  phone?: string;
+
+  /**
+   * Optional: Display name
+   */
+  displayName?: string;
+
+  /**
+   * Optional: Country code (ISO 3166-1 alpha-2)
+   */
+  country?: string;
+
+  /**
+   * Optional: Locale (BCP 47 format, e.g., "en-US")
+   */
+  locale?: string;
+
+  /**
+   * Optional: Custom attributes (key-value pairs)
+   */
+  customAttributes?: Record<string, unknown>;
+}
+
+export interface IdentifyCustomerResponse {
+  customer: Customer;
+  token: string;
+  expiresAt: string;
+}
+
+export interface UpdateCustomerRequest {
+  email?: string;
+  phone?: string;
+  displayName?: string;
+  country?: string;
+  locale?: string;
+  customAttributes?: Record<string, unknown>;
+}
+
+// ============================================================================
+// Consumable Balance
+// ============================================================================
+
+export interface ConsumableBalance {
+  id: string;
+  customerId: string;
+  productId: string;
+  balance: number;
+  updatedAt: string;
+}
+
+export interface BalanceTransaction {
+  id: string;
+  consumableBalanceId: string;
+  amount: number; // Positive for grant, negative for consume
+  previousBalance: number;
+  newBalance: number;
+  reason?: string;
+  sourceType?: string;
+  sourceId?: string;
+  createdAt: string;
+}
+
+export interface ConsumeBalanceRequest {
+  /**
+   * Amount to consume (must be positive)
+   */
+  amount: number;
+
+  /**
+   * Idempotency key to prevent duplicate operations
+   */
+  idempotencyKey: string;
+
+  /**
+   * Optional: Reason for consumption
+   */
+  reason?: string;
+}
+
+export interface ConsumeBalanceResponse {
+  success: boolean;
+  previousBalance: number;
+  newBalance: number;
+  transaction: BalanceTransaction;
+}
+
+export interface GrantBalanceRequest {
+  /**
+   * Amount to grant (must be positive)
+   */
+  amount: number;
+
+  /**
+   * Idempotency key to prevent duplicate operations
+   */
+  idempotencyKey: string;
+
+  /**
+   * Optional: Reason for grant
+   */
+  reason?: string;
+}
+
+export interface GrantBalanceResponse {
+  success: boolean;
+  previousBalance: number;
+  newBalance: number;
+  transaction: BalanceTransaction;
+}
+
+// ============================================================================
+// Entitlements
+// ============================================================================
+
+export interface Entitlement {
+  id: string;
+  key: string;
+  productId?: string;
+  isActive: boolean;
+  expiresAt?: string;
+  source?: string;
+}
+
+export interface CustomerEntitlements {
+  customerId: string;
+  entitlements: Entitlement[];
+}
+
+// ============================================================================
+// API Response Wrapper
+// ============================================================================
+
+export interface ApiResponse<T> {
+  success: boolean;
+  data?: T;
+  error?: string;
+  message?: string;
+}
+
+// ============================================================================
+// SDK Events
+// ============================================================================
+
+export type InAppEventType =
+  | 'customer:identified'
+  | 'customer:updated'
+  | 'balance:consumed'
+  | 'balance:granted'
+  | 'entitlements:updated'
+  | 'error';
+
+export interface InAppEvent<T = unknown> {
+  type: InAppEventType;
+  data: T;
+  timestamp: number;
+}
+
+export type InAppEventHandler<T = unknown> = (event: InAppEvent<T>) => void;
