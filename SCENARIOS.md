@@ -482,7 +482,7 @@ export async function handleStripeWebhook(event: Stripe.Event) {
       const session = event.data.object as Stripe.Checkout.Session;
 
       // Record subscription purchase
-      await fetch('https://api.inappplatform.com/v1/purchases', {
+      await fetch('https://api.inappplatform.com/purchases', {
         method: 'POST',
         headers: {
           'X-API-Key': process.env.INAPP_SERVER_KEY,
@@ -852,7 +852,7 @@ async function watchRewardedAd(rewardType: string, amount: number) {
 
   // Grant reward via server (not client)
   // Server detects ad completion and calls:
-  // POST /v1/customers/{id}/balances/{productId}/grant
+  // POST /customers/{id}/balances/{productId}/grant
 
   // Client just updates UI optimistically
   const currentBalance = await InAppPlatform.getBalance(rewardType);

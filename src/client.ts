@@ -68,7 +68,7 @@ export class InAppClient {
   async identify(request: IdentifyCustomerRequest): Promise<IdentifyCustomerResponse> {
     const response = await this.request<IdentifyCustomerResponse>(
       'POST',
-      '/v1/customers/identify',
+      '/customers/identify',
       request,
       { useApiKey: true }
     );
@@ -89,7 +89,7 @@ export class InAppClient {
   async getCustomer(): Promise<Customer> {
     this.ensureAuthenticated();
 
-    const response = await this.request<Customer>('GET', '/v1/customers/me');
+    const response = await this.request<Customer>('GET', '/customers/me');
     this.customer = response;
 
     return response;
@@ -101,7 +101,7 @@ export class InAppClient {
   async updateCustomer(request: UpdateCustomerRequest): Promise<Customer> {
     this.ensureAuthenticated();
 
-    const response = await this.request<Customer>('PATCH', '/v1/customers/me', request);
+    const response = await this.request<Customer>('PATCH', '/customers/me', request);
     this.customer = response;
 
     this.emit('customer:updated', response);
@@ -126,7 +126,7 @@ export class InAppClient {
   async getBalances(): Promise<ConsumableBalance[]> {
     this.ensureAuthenticated();
 
-    return this.request<ConsumableBalance[]>('GET', '/v1/customers/me/balances');
+    return this.request<ConsumableBalance[]>('GET', '/customers/me/balances');
   }
 
   /**
@@ -154,7 +154,7 @@ export class InAppClient {
 
     const response = await this.request<ConsumeBalanceResponse>(
       'POST',
-      `/v1/customers/me/balances/${encodeURIComponent(productId)}/consume`,
+      `/customers/me/balances/${encodeURIComponent(productId)}/consume`,
       request
     );
 
@@ -180,7 +180,7 @@ export class InAppClient {
 
     const response = await this.request<GrantBalanceResponse>(
       'POST',
-      `/v1/customers/me/balances/${encodeURIComponent(productId)}/grant`,
+      `/customers/me/balances/${encodeURIComponent(productId)}/grant`,
       request
     );
 
@@ -201,7 +201,7 @@ export class InAppClient {
 
     const response = await this.request<CustomerEntitlements>(
       'GET',
-      '/v1/customers/me/entitlements'
+      '/customers/me/entitlements'
     );
 
     this.emit('entitlements:updated', response);
