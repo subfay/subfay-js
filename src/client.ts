@@ -15,6 +15,8 @@ import type {
   GrantBalanceRequest,
   GrantBalanceResponse,
   CustomerEntitlements,
+  ExperimentAssignment,
+  GetAssignmentOptions,
   ApiResponse,
   InAppEventType,
   InAppEventHandler,
@@ -291,6 +293,97 @@ export class InAppClient {
   }
 
   // ============================================================================
+  // Experiment Methods
+  // ============================================================================
+
+  /**
+   * Get experiment assignment for the current customer.
+   * Automatically handles segmentation using the provided options.
+   */
+  async getAssignment(
+    experimentKey: string,
+    options: GetAssignmentOptions = {}
+  ): Promise<ExperimentAssignment> {
+    this.ensureAuthenticated();
+
+    const query = new URLSearchParams();
+    query.append('customerId', this.customer!.id);
+
+    // Platform detection (browser)
+    if (options.platform) {
+      query.append('platform', options.platform);
+    } else if (typeof window !== 'undefined') {
+      // Simple detection
+      const ua = navigator.userAgent.toLowerCase();
+      if (ua.includes('iphone') || ua.includes('ipad')) query.append('platform', 'ios');
+      else if (ua.includes('android')) query.append('platform', 'android');
+      else query.append('platform', 'web');
+    }
+
+    if (options.country) query.append('country', options.country);
+    if (options.appVersion) query.append('appVersion', options.appVersion);
+
+    // Custom attributes
+    if (options.customAttributes) {
+      Object.entries(options.customAttributes).forEach(([key, value]) => {
+        query.append(`customAttributes[${key}]`, value);
+      });
+    }
+
+    const response = await this.request<ExperimentAssignment>(
+      'GET',
+      `/experiments/${encodeURIComponent(experimentKey)}/assignment?${query.toString()}`
+    );
+
+    this.emit('experiment:assigned', response);
+
+    return response;
+  }
+
+  /**
+   * Track an impression for an experiment variant.
+   * Call this when the user actually sees the variant.
+   */
+  async trackImpression(experimentId: string, variantId: string): Promise<void> {
+    this.ensureAuthenticated();
+
+    await this.request(
+      'POST',
+      `/experiments/${encodeURIComponent(experimentId)}/track/impression`,
+      {
+        variantId,
+        customerId: this.customer!.id,
+      }
+    );
+
+    this.emit('experiment:impression', { experimentId, variantId });
+  }
+
+  /**
+   * Track a conversion or custom event for an experiment.
+   */
+  async trackEvent(
+    experimentId: string,
+    variantId: string,
+    eventName: string,
+    metadata?: string
+  ): Promise<void> {
+    this.ensureAuthenticated();
+
+    await this.request(
+      'POST',
+      `/experiments/${encodeURIComponent(experimentId)}/track/event`,
+      {
+        variantId,
+        customerId: this.customer!.id,
+        eventName,
+        metadata,
+        eventType: 'Conversion'
+      }
+    );
+  }
+
+  // ============================================================================
   // Internal Methods
   // ============================================================================
 
@@ -307,7 +400,7 @@ export class InAppClient {
     if (!this.config.apiKey.startsWith('sk_')) {
       throw new AuthorizationError(
         'This operation requires a server API key (sk_*). ' +
-          'Balance mutations should be done server-side for security.'
+        'Balance mutations should be done server-side for security.'
       );
     }
   }

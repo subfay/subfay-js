@@ -210,12 +210,54 @@ export interface ApiResponse<T> {
 // SDK Events
 // ============================================================================
 
+// ============================================================================
+// Experiments
+// ============================================================================
+
+export interface ExperimentAssignment {
+  experimentId: string;
+  experimentKey: string;
+  variantId: string;
+  variantKey: string;
+  payload?: string;
+  isControl: boolean;
+  excluded: boolean;
+}
+
+export interface GetAssignmentOptions {
+  /**
+   * Override platform (default: detected from environment)
+   */
+  platform?: string;
+
+  /**
+   * Override app version (default: detected if possible)
+   */
+  appVersion?: string;
+
+  /**
+   * Override country (default: detected from IP)
+   */
+  country?: string;
+
+  /**
+   * Custom attributes for segmentation rules
+   */
+  customAttributes?: Record<string, string>;
+}
+
+// ============================================================================
+// SDK Events
+// ============================================================================
+
 export type InAppEventType =
   | 'customer:identified'
   | 'customer:updated'
   | 'balance:consumed'
   | 'balance:granted'
   | 'entitlements:updated'
+  | 'experiment:assigned'
+  | 'experiment:impression'
   | 'error';
 
 export interface InAppEvent<T = unknown> {
@@ -225,3 +267,4 @@ export interface InAppEvent<T = unknown> {
 }
 
 export type InAppEventHandler<T = unknown> = (event: InAppEvent<T>) => void;
+
