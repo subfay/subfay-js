@@ -10,7 +10,7 @@
  * Run with: npx ts-node game-example.ts
  */
 
-import { InAppPlatform } from '@inappplatform/sdk';
+import { SubfayClient } from '@subfay/sdk';
 
 // Game configuration
 const POWER_UPS = {

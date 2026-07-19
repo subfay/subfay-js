@@ -15,6 +15,7 @@ import type {
   GrantBalanceRequest,
   GrantBalanceResponse,
   CustomerEntitlements,
+  Entitlement,
   ExperimentAssignment,
   GetAssignmentOptions,
   ApiResponse,
@@ -34,10 +35,10 @@ import {
   TimeoutError,
 } from './errors';
 
-const DEFAULT_BASE_URL = 'https://api.inappplatform.com';
+const DEFAULT_BASE_URL = 'https://api.subfay.com';
 const DEFAULT_TIMEOUT = 30000;
 
-export class InAppClient {
+export class SubfayClient {
   private readonly config: Required<Pick<InAppConfig, 'baseUrl' | 'apiKey' | 'timeout'>> & {
     fetch: typeof fetch;
   };
@@ -75,10 +76,11 @@ export class InAppClient {
       { useApiKey: true }
     );
 
-    // Store token and customer for subsequent requests
+    // Store the token for subsequent requests. The profile is not part of this
+    // response — the endpoint returns an identity — so `customer` stays unset
+    // until getCustomer() fetches it.
     this.token = response.token;
     this.tokenExpiresAt = new Date(response.expiresAt);
-    this.customer = response.customer;
 
     this.emit('customer:identified', response);
 
@@ -140,15 +142,18 @@ export class InAppClient {
   }
 
   /**
-   * Consume balance from a product (e.g., spend coins)
-   * This requires a server API key (sk_*) for security
+   * Consume balance from a product (e.g., spend coins).
+   *
+   * Callable with a publishable key: spending is an action the customer takes
+   * on their own balance, authorised by their token. Only granting needs the
+   * secret key. This previously required a server key, which made the call
+   * unusable from the client apps it exists for.
    */
   async consumeBalance(
     productId: string,
     request: ConsumeBalanceRequest
   ): Promise<ConsumeBalanceResponse> {
     this.ensureAuthenticated();
-    this.ensureServerKey();
 
     if (request.amount <= 0) {
       throw new ValidationError('Amount must be positive');
@@ -166,8 +171,9 @@ export class InAppClient {
   }
 
   /**
-   * Grant balance to a product (e.g., reward coins)
-   * This requires a server API key (sk_*) for security
+   * Grant balance to a product (e.g., reward coins).
+   * Requires a secret key (sk_*) — the API rejects publishable keys here, so
+   * this must run on your server.
    */
   async grantBalance(
     productId: string,
@@ -201,14 +207,22 @@ export class InAppClient {
   async getEntitlements(): Promise<CustomerEntitlements> {
     this.ensureAuthenticated();
 
-    const response = await this.request<CustomerEntitlements>(
+    // The endpoint returns a bare array of entitlements. Older builds of this
+    // SDK typed it as the wrapper object and read `.entitlements` off the
+    // array, which was always undefined. Accept both so the client keeps
+    // working if the envelope is ever normalised.
+    const response = await this.request<Entitlement[] | CustomerEntitlements>(
       'GET',
       '/customers/me/entitlements'
     );
 
-    this.emit('entitlements:updated', response);
+    const normalised: CustomerEntitlements = Array.isArray(response)
+      ? { customerId: this.customer?.id ?? '', entitlements: response }
+      : response;
 
-    return response;
+    this.emit('entitlements:updated', normalised);
+
+    return normalised;
   }
 
   /**

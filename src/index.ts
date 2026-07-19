@@ -6,10 +6,10 @@
  *
  * @example
  * ```typescript
- * import { InAppClient } from '@inapp-platform/sdk';
+ * import { SubfayClient } from '@subfay/sdk';
  *
  * // Client-side: Use public key for identify
- * const client = new InAppClient({
+ * const client = new SubfayClient({
  *   apiKey: 'pk_live_xxxxx',
  *   baseUrl: 'https://api.yourplatform.com'
  * });
@@ -34,7 +34,7 @@
  * @example
  * ```typescript
  * // Server-side: Use server key for balance mutations
- * const serverClient = new InAppClient({
+ * const serverClient = new SubfayClient({
  *   apiKey: 'sk_live_xxxxx',
  *   baseUrl: 'https://api.yourplatform.com'
  * });
@@ -59,7 +59,13 @@
  */
 
 // Main client
-export { InAppClient } from './client';
+export { SubfayClient } from './client';
+
+/**
+ * @deprecated Renamed to `SubfayClient`. Kept so existing imports keep working;
+ * it will be removed in a future major version.
+ */
+export { SubfayClient as InAppClient } from './client';
 
 // Types
 export type {

@@ -2,7 +2,7 @@
 
 The official TypeScript/JavaScript SDK for InApp Platform - A powerful RevenueCat alternative for managing in-app purchases, subscriptions, and consumable balances.
 
-[![npm version](https://badge.fury.io/js/@inappplatform%2Fsdk.svg)](https://www.npmjs.com/package/@inappplatform/sdk)
+[![npm version](https://badge.fury.io/js/@inappplatform%2Fsdk.svg)](https://www.npmjs.com/package/@subfay/sdk)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
 ## Features
@@ -18,11 +18,11 @@ The official TypeScript/JavaScript SDK for InApp Platform - A powerful RevenueCa
 ## Installation
 
 ```bash
-npm install @inappplatform/sdk
+npm install @subfay/sdk
 # or
-yarn add @inappplatform/sdk
+yarn add @subfay/sdk
 # or
-pnpm add @inappplatform/sdk
+pnpm add @subfay/sdk
 ```
 
 ## Quick Start
@@ -30,7 +30,7 @@ pnpm add @inappplatform/sdk
 ### 1. Initialize the SDK
 
 ```typescript
-import { InAppPlatform } from '@inappplatform/sdk';
+import { SubfayClient } from '@subfay/sdk';
 
 // Initialize with your public API key
 InAppPlatform.configure({
@@ -324,12 +324,12 @@ InAppPlatform.onSyncStatusChange((status) => {
 The SDK uses typed errors for better error handling:
 
 ```typescript
-import { InAppPlatformError, ErrorCode } from '@inappplatform/sdk';
+import { SubfayError, ErrorCode } from '@subfay/sdk';
 
 try {
   await InAppPlatform.consume('coins', 100);
 } catch (error) {
-  if (error instanceof InAppPlatformError) {
+  if (error instanceof SubfayError) {
     switch (error.code) {
       case ErrorCode.INSUFFICIENT_BALANCE:
         showPurchaseDialog('coins');
@@ -370,7 +370,7 @@ try {
 
 ```typescript
 import { useEffect, useState } from 'react';
-import { InAppPlatform } from '@inappplatform/sdk';
+import { SubfayClient } from '@subfay/sdk';
 
 function useBalance(productId: string) {
   const [balance, setBalance] = useState<number>(0);
@@ -410,7 +410,7 @@ function CoinBalance() {
 ### React Native
 
 ```typescript
-import { InAppPlatform } from '@inappplatform/sdk';
+import { SubfayClient } from '@subfay/sdk';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 // Configure with AsyncStorage for persistence
@@ -464,7 +464,7 @@ async function purchaseProduct(productId: string) {
 
 <script setup lang="ts">
 import { ref, onMounted } from 'vue';
-import { InAppPlatform } from '@inappplatform/sdk';
+import { SubfayClient } from '@subfay/sdk';
 
 const balance = ref(0);
 

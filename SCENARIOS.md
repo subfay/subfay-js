@@ -29,7 +29,7 @@ Players get 5 free lives that regenerate over time. They can purchase coins to b
 
 ```typescript
 // app.ts
-import { InAppPlatform } from '@inappplatform/sdk';
+import { SubfayClient } from '@subfay/sdk';
 
 export async function initializeApp(userId: string) {
   // Configure SDK
@@ -408,7 +408,7 @@ export async function canInviteTeamMember(): Promise<boolean> {
 ```typescript
 // components/Paywall.tsx
 import React from 'react';
-import { InAppPlatform } from '@inappplatform/sdk';
+import { SubfayClient } from '@subfay/sdk';
 
 interface PaywallProps {
   feature: string;

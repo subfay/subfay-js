@@ -26,7 +26,7 @@ Complete examples for common use cases with the InApp Platform SDK.
 The simplest way to get started:
 
 ```typescript
-import { InAppPlatform } from '@inappplatform/sdk';
+import { SubfayClient } from '@subfay/sdk';
 
 // Initialize once at app startup
 InAppPlatform.configure({

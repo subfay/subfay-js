@@ -6,9 +6,9 @@ Runnable code examples demonstrating InApp Platform SDK integration.
 
 1. Install the SDK:
 ```bash
-npm install @inappplatform/sdk
+npm install @subfay/sdk
 # or
-yarn add @inappplatform/sdk
+yarn add @subfay/sdk
 ```
 
 2. Get your API key from the [dashboard](https://dashboard.inappplatform.com)
@@ -230,7 +230,7 @@ try {
 ### 1. Install and Configure
 
 ```typescript
-import { InAppPlatform } from '@inappplatform/sdk';
+import { SubfayClient } from '@subfay/sdk';
 
 InAppPlatform.configure({
   apiKey: 'pk_test_...',

@@ -90,10 +90,24 @@ export interface IdentifyCustomerRequest {
   customAttributes?: Record<string, unknown>;
 }
 
+/**
+ * What POST /customers/identify actually returns.
+ *
+ * Note this is an identity, not a full Customer — the endpoint answers "who is
+ * this and what token do they get", not "what is on their profile". Call
+ * getCustomer() when you need the profile.
+ */
 export interface IdentifyCustomerResponse {
-  customer: Customer;
+  customerId: string;
+  externalId: string;
   token: string;
   expiresAt: string;
+  /** True the first time this externalId is seen. */
+  isNewCustomer?: boolean;
+  /** Device fingerprint the token is bound to. */
+  deviceId?: string;
+  /** Set when the backend detected something odd about the device binding. */
+  deviceWarning?: string | null;
 }
 
 export interface UpdateCustomerRequest {

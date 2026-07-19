@@ -11,7 +11,7 @@
  * Run with: npx ts-node basic-usage.ts
  */
 
-import { InAppPlatform } from '@inappplatform/sdk';
+import { SubfayClient } from '@subfay/sdk';
 
 async function main() {
   console.log('🚀 InApp Platform SDK - Basic Usage Example\n');

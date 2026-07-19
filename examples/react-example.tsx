@@ -15,7 +15,7 @@
  */
 
 import React, { useEffect, useState, useCallback, createContext, useContext } from 'react';
-import { InAppPlatform } from '@inappplatform/sdk';
+import { SubfayClient } from '@subfay/sdk';
 
 // ============================================================================
 // Context & Provider
