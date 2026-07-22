@@ -16,6 +16,8 @@ import type {
   GrantBalanceResponse,
   CustomerEntitlements,
   Entitlement,
+  ValidatePurchaseRequest,
+  ValidatePurchaseResponse,
   ExperimentAssignment,
   GetAssignmentOptions,
   ApiResponse,
@@ -231,6 +233,40 @@ export class SubfayClient {
   async hasEntitlement(entitlementKey: string): Promise<boolean> {
     const { entitlements } = await this.getEntitlements();
     return entitlements.some((e) => e.key === entitlementKey && e.isActive);
+  }
+
+  // ============================================================================
+  // Purchase Validation
+  // ============================================================================
+
+  /**
+   * Hand a store transaction to the backend, which verifies it directly with
+   * Apple or Google and grants whatever entitlements the product maps to.
+   *
+   * This is the endpoint a purchase flow calls once the store reports success;
+   * the client never decides what a receipt is worth. Authenticates with the
+   * API key rather than a customer token, so it can run immediately after a
+   * purchase without an identify() round trip first.
+   */
+  async validatePurchase(
+    request: ValidatePurchaseRequest
+  ): Promise<ValidatePurchaseResponse> {
+    if (!request.transactionId && !request.receiptData) {
+      throw new ValidationError(
+        'Either transactionId or receiptData must be provided'
+      );
+    }
+
+    const response = await this.request<ValidatePurchaseResponse>(
+      'POST',
+      '/iap/validate',
+      request,
+      { useApiKey: true }
+    );
+
+    this.emit('entitlements:updated', response);
+
+    return response;
   }
 
   // ============================================================================

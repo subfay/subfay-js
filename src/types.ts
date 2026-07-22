@@ -210,6 +210,35 @@ export interface CustomerEntitlements {
 }
 
 // ============================================================================
+// Purchase Validation
+// ============================================================================
+
+export type PurchasePlatform = 'ios' | 'android' | 'stripe';
+
+export interface ValidatePurchaseRequest {
+  /** Which store the purchase came from. */
+  platform: PurchasePlatform;
+  /**
+   * Preferred. iOS: the StoreKit 2 transaction id (`purchase.id`).
+   * Android: the purchase token.
+   */
+  transactionId?: string;
+  /** Deprecated Apple receipt blob. Send `transactionId` instead. */
+  receiptData?: string;
+  /** The app's own user identifier, the same one passed to `identify()`. */
+  appUserId: string;
+  /** Optional Subfay customer id, when the caller already knows it. */
+  customerId?: string;
+}
+
+export interface ValidatePurchaseResponse {
+  isValid: boolean;
+  activeEntitlements: Entitlement[];
+  expirationDates: Record<string, string | null>;
+  errorMessage?: string;
+}
+
+// ============================================================================
 // API Response Wrapper
 // ============================================================================
 

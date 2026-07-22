@@ -286,3 +286,92 @@ describe('envelope handling', () => {
     expect(balances[0]?.balance).toBe(42);
   });
 });
+
+describe('purchase validation', () => {
+  const VALID = {
+    isValid: true,
+    activeEntitlements: [
+      { id: 'e1', key: 'pro', isActive: true, expiresAt: '2999-01-01T00:00:00Z' },
+    ],
+    expirationDates: { pro: '2999-01-01T00:00:00Z' },
+  };
+
+  it('posts the transaction to the validate endpoint', async () => {
+    const fetchImpl = sequenceFetch({ data: VALID });
+    const c = client(fetchImpl);
+
+    const result = await c.validatePurchase({
+      platform: 'ios',
+      transactionId: '2000000900000001',
+      appUserId: 'user_1',
+    });
+
+    expect(result.isValid).toBe(true);
+    expect(result.activeEntitlements[0]?.key).toBe('pro');
+
+    const [url, init] = (fetchImpl as unknown as ReturnType<typeof vi.fn>).mock.calls[0];
+    expect(url).toContain('/iap/validate');
+    expect(init.method).toBe('POST');
+    expect(JSON.parse(init.body)).toMatchObject({
+      platform: 'ios',
+      transactionId: '2000000900000001',
+      appUserId: 'user_1',
+    });
+  });
+
+  /**
+   * The purchase happens before the user is necessarily identified, so this call
+   * authenticates with the API key rather than a customer token.
+   */
+  it('authenticates with the api key, without a prior identify', async () => {
+    const fetchImpl = sequenceFetch({ data: VALID });
+    const c = client(fetchImpl);
+
+    await c.validatePurchase({
+      platform: 'ios',
+      transactionId: '2000000900000001',
+      appUserId: 'user_1',
+    });
+
+    const [, init] = (fetchImpl as unknown as ReturnType<typeof vi.fn>).mock.calls[0];
+    expect(init.headers['X-API-Key']).toBe(PK);
+  });
+
+  it('rejects a call that carries neither a transaction nor a receipt', async () => {
+    const fetchImpl = sequenceFetch({ data: VALID });
+    const c = client(fetchImpl);
+
+    await expect(
+      c.validatePurchase({ platform: 'ios', appUserId: 'user_1' })
+    ).rejects.toBeInstanceOf(ValidationError);
+
+    expect(fetchImpl).not.toHaveBeenCalled();
+  });
+
+  /**
+   * A transaction the store refuses must surface as a failed validation the app
+   * can act on, not a thrown error, so the caller can tell "not entitled" apart
+   * from "the request broke".
+   */
+  it('returns the failure body when the store rejects the transaction', async () => {
+    const c = client(
+      sequenceFetch({
+        data: {
+          isValid: false,
+          activeEntitlements: [],
+          expirationDates: {},
+          errorMessage: 'Transaction not found or invalid',
+        },
+      })
+    );
+
+    const result = await c.validatePurchase({
+      platform: 'ios',
+      transactionId: '1',
+      appUserId: 'user_1',
+    });
+
+    expect(result.isValid).toBe(false);
+    expect(result.errorMessage).toContain('not found');
+  });
+});

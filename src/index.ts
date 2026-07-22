@@ -86,6 +86,10 @@ export type {
   // Entitlements
   Entitlement,
   CustomerEntitlements,
+  // Purchase validation
+  PurchasePlatform,
+  ValidatePurchaseRequest,
+  ValidatePurchaseResponse,
   // API
   ApiResponse,
   // Events
