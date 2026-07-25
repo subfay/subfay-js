@@ -352,6 +352,12 @@ describe('purchase validation', () => {
    * A transaction the store refuses must surface as a failed validation the app
    * can act on, not a thrown error, so the caller can tell "not entitled" apart
    * from "the request broke".
+   *
+   * This mirrors the real endpoint, confirmed against the live API: once the
+   * call is authenticated and well-formed, a rejected purchase comes back as
+   * 200 with { isValid: false, errorMessage } in the body — not a 4xx. The
+   * backend returned 400 here originally, which made this path throw; that is
+   * fixed on the server, and the shape below is the one it now sends.
    */
   it('returns the failure body when the store rejects the transaction', async () => {
     const c = client(
@@ -373,5 +379,18 @@ describe('purchase validation', () => {
 
     expect(result.isValid).toBe(false);
     expect(result.errorMessage).toContain('not found');
+  });
+
+  /**
+   * Auth is a different failure class from a rejected purchase: a bad key means
+   * the request never got to a verdict, so it must throw rather than look like
+   * an unverified transaction.
+   */
+  it('throws on a rejected key rather than reporting isValid:false', async () => {
+    const c = client(sequenceFetch({ status: 401, error: 'Invalid or missing API Key' }));
+
+    await expect(
+      c.validatePurchase({ platform: 'ios', transactionId: '1', appUserId: 'user_1' })
+    ).rejects.toBeInstanceOf(AuthenticationError);
   });
 });
