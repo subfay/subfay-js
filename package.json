@@ -1,13 +1,22 @@
 {
   "name": "@subfay/sdk",
-  "version": "0.1.0",
-  "description": "TypeScript SDK for InApp Platform - Customer Data & Consumable Balance API",
+  "version": "1.0.0",
+  "description": "Subfay TypeScript SDK — customers, entitlements, consumable balances and purchase validation",
   "main": "dist/index.js",
   "module": "dist/index.mjs",
   "types": "dist/index.d.ts",
   "files": [
     "dist"
   ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ikeskin/in_app.git",
+    "directory": "sdks/typescript"
+  },
+  "homepage": "https://docs.subfay.com",
   "scripts": {
     "build": "tsup src/index.ts --format cjs,esm --dts",
     "dev": "tsup src/index.ts --format cjs,esm --dts --watch",
@@ -23,7 +32,7 @@
     "iap",
     "in-app-purchase"
   ],
-  "author": "",
+  "author": "Subfay",
   "license": "MIT",
   "devDependencies": {
     "@types/node": "^20.0.0",
