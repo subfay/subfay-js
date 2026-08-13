@@ -1,7 +1,7 @@
 /**
- * InApp Platform TypeScript SDK
+ * Subfay TypeScript SDK
  *
- * A TypeScript/JavaScript SDK for integrating with the InApp Platform API.
+ * A TypeScript/JavaScript SDK for integrating with the Subfay API.
  * Supports customer identification, consumable balance tracking, and entitlements.
  *
  * @example
@@ -65,12 +65,11 @@ export { SubfayClient } from './client';
  * @deprecated Renamed to `SubfayClient`. Kept so existing imports keep working;
  * it will be removed in a future major version.
  */
-export { SubfayClient as InAppClient } from './client';
 
 // Types
 export type {
   // Configuration
-  InAppConfig,
+  SubfayConfig,
   // Customer
   Customer,
   IdentifyCustomerRequest,
@@ -99,14 +98,14 @@ export type {
   // API
   ApiResponse,
   // Events
-  InAppEventType,
-  InAppEvent,
-  InAppEventHandler,
+  SubfayEventType,
+  SubfayEvent,
+  SubfayEventHandler,
 } from './types';
 
 // Errors
 export {
-  InAppError,
+  SubfayError,
   AuthenticationError,
   AuthorizationError,
   NotFoundError,

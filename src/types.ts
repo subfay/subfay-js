@@ -1,5 +1,5 @@
 /**
- * InApp Platform SDK Types
+ * Subfay SDK Types
  * PRD_CustomerData compliant types for customer data and consumable balance tracking
  */
 
@@ -7,7 +7,7 @@
 // Configuration
 // ============================================================================
 
-export interface InAppConfig {
+export interface SubfayConfig {
   /**
    * API base URL (default: https://api.inappplatform.com)
    */
@@ -341,7 +341,7 @@ export interface GetAssignmentOptions {
 // SDK Events
 // ============================================================================
 
-export type InAppEventType =
+export type SubfayEventType =
   | 'customer:identified'
   | 'customer:updated'
   | 'balance:consumed'
@@ -351,11 +351,11 @@ export type InAppEventType =
   | 'experiment:impression'
   | 'error';
 
-export interface InAppEvent<T = unknown> {
-  type: InAppEventType;
+export interface SubfayEvent<T = unknown> {
+  type: SubfayEventType;
   data: T;
   timestamp: number;
 }
 
-export type InAppEventHandler<T = unknown> = (event: InAppEvent<T>) => void;
+export type SubfayEventHandler<T = unknown> = (event: SubfayEvent<T>) => void;
 

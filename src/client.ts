@@ -1,10 +1,10 @@
 /**
- * InApp Platform SDK Client
+ * Subfay SDK Client
  * PRD_CustomerData compliant SDK for customer data and consumable balance tracking
  */
 
 import type {
-  InAppConfig,
+  SubfayConfig,
   Customer,
   IdentifyCustomerRequest,
   IdentifyCustomerResponse,
@@ -22,12 +22,12 @@ import type {
   ExperimentAssignment,
   GetAssignmentOptions,
   ApiResponse,
-  InAppEventType,
-  InAppEventHandler,
+  SubfayEventType,
+  SubfayEventHandler,
 } from './types';
 
 import {
-  InAppError,
+  SubfayError,
   AuthenticationError,
   AuthorizationError,
   NotFoundError,
@@ -42,15 +42,15 @@ const DEFAULT_BASE_URL = 'https://api.subfay.com';
 const DEFAULT_TIMEOUT = 30000;
 
 export class SubfayClient {
-  private readonly config: Required<Pick<InAppConfig, 'baseUrl' | 'apiKey' | 'timeout'>> & {
+  private readonly config: Required<Pick<SubfayConfig, 'baseUrl' | 'apiKey' | 'timeout'>> & {
     fetch: typeof fetch;
   };
   private token: string | null = null;
   private tokenExpiresAt: Date | null = null;
   private customer: Customer | null = null;
-  private eventHandlers: Map<InAppEventType, Set<InAppEventHandler>> = new Map();
+  private eventHandlers: Map<SubfayEventType, Set<SubfayEventHandler>> = new Map();
 
-  constructor(config: InAppConfig) {
+  constructor(config: SubfayConfig) {
     if (!config.apiKey) {
       throw new ValidationError('API key is required');
     }
@@ -339,22 +339,22 @@ export class SubfayClient {
   /**
    * Subscribe to SDK events
    */
-  on<T = unknown>(event: InAppEventType, handler: InAppEventHandler<T>): () => void {
+  on<T = unknown>(event: SubfayEventType, handler: SubfayEventHandler<T>): () => void {
     if (!this.eventHandlers.has(event)) {
       this.eventHandlers.set(event, new Set());
     }
-    this.eventHandlers.get(event)!.add(handler as InAppEventHandler);
+    this.eventHandlers.get(event)!.add(handler as SubfayEventHandler);
 
     // Return unsubscribe function
     return () => {
-      this.eventHandlers.get(event)?.delete(handler as InAppEventHandler);
+      this.eventHandlers.get(event)?.delete(handler as SubfayEventHandler);
     };
   }
 
   /**
    * Emit an event to all subscribers
    */
-  private emit<T>(type: InAppEventType, data: T): void {
+  private emit<T>(type: SubfayEventType, data: T): void {
     const handlers = this.eventHandlers.get(type);
     if (handlers) {
       const event = { type, data, timestamp: Date.now() };
@@ -543,7 +543,7 @@ export class SubfayClient {
     } catch (error) {
       clearTimeout(timeoutId);
 
-      if (error instanceof InAppError) {
+      if (error instanceof SubfayError) {
         this.emit('error', error);
         throw error;
       }
@@ -581,11 +581,11 @@ export class SubfayClient {
       case 404:
         throw new NotFoundError('Resource');
       case 409:
-        throw new InAppError(message, 'CONFLICT', 409);
+        throw new SubfayError(message, 'CONFLICT', 409);
       case 429:
         throw new RateLimitError(message);
       default:
-        throw new InAppError(message, 'API_ERROR', status);
+        throw new SubfayError(message, 'API_ERROR', status);
     }
   }
 }

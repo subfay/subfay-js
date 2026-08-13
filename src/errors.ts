@@ -1,8 +1,8 @@
 /**
- * InApp Platform SDK Error Classes
+ * Subfay SDK Error Classes
  */
 
-export class InAppError extends Error {
+export class SubfayError extends Error {
   public readonly code: string;
   public readonly statusCode?: number;
   public readonly details?: Record<string, unknown>;
@@ -14,33 +14,33 @@ export class InAppError extends Error {
     details?: Record<string, unknown>
   ) {
     super(message);
-    this.name = 'InAppError';
+    this.name = 'SubfayError';
     this.code = code;
     this.statusCode = statusCode;
     this.details = details;
 
     // Maintains proper stack trace for where error was thrown
     if (Error.captureStackTrace) {
-      Error.captureStackTrace(this, InAppError);
+      Error.captureStackTrace(this, SubfayError);
     }
   }
 }
 
-export class AuthenticationError extends InAppError {
+export class AuthenticationError extends SubfayError {
   constructor(message = 'Authentication failed') {
     super(message, 'AUTHENTICATION_ERROR', 401);
     this.name = 'AuthenticationError';
   }
 }
 
-export class AuthorizationError extends InAppError {
+export class AuthorizationError extends SubfayError {
   constructor(message = 'Not authorized') {
     super(message, 'AUTHORIZATION_ERROR', 403);
     this.name = 'AuthorizationError';
   }
 }
 
-export class NotFoundError extends InAppError {
+export class NotFoundError extends SubfayError {
   constructor(resource: string, id?: string) {
     const message = id ? `${resource} with id '${id}' not found` : `${resource} not found`;
     super(message, 'NOT_FOUND', 404);
@@ -48,7 +48,7 @@ export class NotFoundError extends InAppError {
   }
 }
 
-export class ValidationError extends InAppError {
+export class ValidationError extends SubfayError {
   public readonly validationErrors: Record<string, string[]>;
 
   constructor(message: string, validationErrors: Record<string, string[]> = {}) {
@@ -58,7 +58,7 @@ export class ValidationError extends InAppError {
   }
 }
 
-export class InsufficientBalanceError extends InAppError {
+export class InsufficientBalanceError extends SubfayError {
   public readonly currentBalance: number;
   public readonly requestedAmount: number;
 
@@ -75,14 +75,14 @@ export class InsufficientBalanceError extends InAppError {
   }
 }
 
-export class ConflictError extends InAppError {
+export class ConflictError extends SubfayError {
   constructor(message: string) {
     super(message, 'CONFLICT', 409);
     this.name = 'ConflictError';
   }
 }
 
-export class RateLimitError extends InAppError {
+export class RateLimitError extends SubfayError {
   public readonly retryAfter?: number;
 
   constructor(message = 'Rate limit exceeded', retryAfter?: number) {
@@ -92,14 +92,14 @@ export class RateLimitError extends InAppError {
   }
 }
 
-export class NetworkError extends InAppError {
+export class NetworkError extends SubfayError {
   constructor(message = 'Network error') {
     super(message, 'NETWORK_ERROR');
     this.name = 'NetworkError';
   }
 }
 
-export class TimeoutError extends InAppError {
+export class TimeoutError extends SubfayError {
   constructor(message = 'Request timed out') {
     super(message, 'TIMEOUT');
     this.name = 'TimeoutError';

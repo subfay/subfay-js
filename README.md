@@ -1,6 +1,6 @@
-# InApp Platform TypeScript SDK
+# Subfay TypeScript SDK
 
-The official TypeScript/JavaScript SDK for InApp Platform - A powerful RevenueCat alternative for managing in-app purchases, subscriptions, and consumable balances.
+The official TypeScript/JavaScript SDK for Subfay - A powerful RevenueCat alternative for managing in-app purchases, subscriptions, and consumable balances.
 
 [![npm version](https://badge.fury.io/js/@inappplatform%2Fsdk.svg)](https://www.npmjs.com/package/@subfay/sdk)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
@@ -33,7 +33,7 @@ pnpm add @subfay/sdk
 import { SubfayClient } from '@subfay/sdk';
 
 // Initialize with your public API key
-InAppPlatform.configure({
+SubfayPlatform.configure({
   apiKey: 'pk_live_your_public_key_here',
   environment: 'production', // or 'sandbox'
   baseUrl: 'https://api.yourplatform.com' // optional
@@ -44,10 +44,10 @@ InAppPlatform.configure({
 
 ```typescript
 // Simple identification
-await InAppPlatform.identify('user_12345');
+await SubfayPlatform.identify('user_12345');
 
 // With user attributes
-await InAppPlatform.identify('user_12345', {
+await SubfayPlatform.identify('user_12345', {
   email: 'user@example.com',
   country: 'US',
   locale: 'en-US',
@@ -62,14 +62,14 @@ await InAppPlatform.identify('user_12345', {
 
 ```typescript
 // Check if user has premium access
-const hasPremium = await InAppPlatform.hasEntitlement('premium');
+const hasPremium = await SubfayPlatform.hasEntitlement('premium');
 
 if (hasPremium) {
   // Show premium features
 }
 
 // Get all entitlements
-const entitlements = await InAppPlatform.getEntitlements();
+const entitlements = await SubfayPlatform.getEntitlements();
 console.log('Active entitlements:', entitlements);
 ```
 
@@ -77,12 +77,12 @@ console.log('Active entitlements:', entitlements);
 
 ```typescript
 // Get coin balance
-const coinBalance = await InAppPlatform.getBalance('coins');
+const coinBalance = await SubfayPlatform.getBalance('coins');
 console.log(`You have ${coinBalance} coins`);
 
 // Consume coins (e.g., buying a power-up)
 try {
-  const result = await InAppPlatform.consume('coins', 50, {
+  const result = await SubfayPlatform.consume('coins', 50, {
     reason: 'power_up_purchase',
     idempotencyKey: `power_up_${Date.now()}`
   });
@@ -100,7 +100,7 @@ try {
 ```typescript
 // RECOMMENDED: Record an Apple purchase using transactionId (StoreKit 2)
 // Note: customerId is optional now, but will be required in future versions
-await InAppPlatform.recordPurchase({
+await SubfayPlatform.recordPurchase({
   storeType: 'Apple',
   storeTransactionId: '1000000123456789', // From StoreKit transaction
   productId: 'com.app.coins100',
@@ -109,7 +109,7 @@ await InAppPlatform.recordPurchase({
 });
 
 // LEGACY: Using full receipt (deprecated, slower)
-await InAppPlatform.recordPurchase({
+await SubfayPlatform.recordPurchase({
   storeType: 'Apple',
   storeTransactionId: '1000000123456789',
   productId: 'com.app.coins100',
@@ -131,7 +131,7 @@ await InAppPlatform.recordPurchase({
 
 ```
 ┌─────────────┐      identify()      ┌──────────────┐
-│  Mobile App │ ──────────────────> │  InApp API   │
+│  Mobile App │ ──────────────────> │  Subfay API   │
 └─────────────┘                      └──────────────┘
        │                                     │
        │        JWT Token (24h)              │
@@ -153,12 +153,12 @@ All mutating operations require an idempotency key to prevent duplicate processi
 
 ```typescript
 // Safe to retry - same idempotency key
-await InAppPlatform.consume('coins', 50, {
+await SubfayPlatform.consume('coins', 50, {
   idempotencyKey: 'purchase_power_up_abc123'
 });
 
 // Even if called twice, only processes once
-await InAppPlatform.consume('coins', 50, {
+await SubfayPlatform.consume('coins', 50, {
   idempotencyKey: 'purchase_power_up_abc123' // Same key!
 });
 ```
@@ -169,7 +169,7 @@ The SDK queues operations when offline and syncs when connection is restored:
 
 ```typescript
 // Enable offline mode
-InAppPlatform.configure({
+SubfayPlatform.configure({
   apiKey: 'pk_live_...',
   offlineMode: {
     enabled: true,
@@ -179,16 +179,16 @@ InAppPlatform.configure({
 });
 
 // This works offline - queued automatically
-await InAppPlatform.consume('coins', 50, {
+await SubfayPlatform.consume('coins', 50, {
   reason: 'offline_purchase'
 });
 
 // Check pending operations
-const pending = InAppPlatform.getPendingOperations();
+const pending = SubfayPlatform.getPendingOperations();
 console.log(`${pending.length} operations queued`);
 
 // Manually trigger sync
-await InAppPlatform.syncAll();
+await SubfayPlatform.syncAll();
 ```
 
 ## API Reference
@@ -208,7 +208,7 @@ interface SDKConfig {
   debug?: boolean;                   // Enable debug logging
 }
 
-InAppPlatform.configure(config: SDKConfig): void
+SubfayPlatform.configure(config: SDKConfig): void
 ```
 
 ### Customer Methods
@@ -302,17 +302,17 @@ recordPurchase(data: {
 
 ```typescript
 // Listen to balance changes
-InAppPlatform.onBalanceChange((productId, newBalance, change) => {
+SubfayPlatform.onBalanceChange((productId, newBalance, change) => {
   console.log(`${productId}: ${newBalance} (${change > 0 ? '+' : ''}${change})`);
 });
 
 // Listen to entitlement changes
-InAppPlatform.onEntitlementChange((entitlements) => {
+SubfayPlatform.onEntitlementChange((entitlements) => {
   updateUI(entitlements);
 });
 
 // Listen to sync status
-InAppPlatform.onSyncStatusChange((status) => {
+SubfayPlatform.onSyncStatusChange((status) => {
   if (status === 'syncing') showLoadingIndicator();
   if (status === 'synced') hideLoadingIndicator();
   if (status === 'error') showErrorMessage();
@@ -327,7 +327,7 @@ The SDK uses typed errors for better error handling:
 import { SubfayError, ErrorCode } from '@subfay/sdk';
 
 try {
-  await InAppPlatform.consume('coins', 100);
+  await SubfayPlatform.consume('coins', 100);
 } catch (error) {
   if (error instanceof SubfayError) {
     switch (error.code) {
@@ -335,14 +335,14 @@ try {
         showPurchaseDialog('coins');
         break;
       case ErrorCode.CUSTOMER_NOT_FOUND:
-        await InAppPlatform.identify(userId);
+        await SubfayPlatform.identify(userId);
         break;
       case ErrorCode.NETWORK_ERROR:
         // Automatically queued for offline sync
         showMessage('Operation will sync when online');
         break;
       case ErrorCode.INVALID_TOKEN:
-        await InAppPlatform.identify(userId);
+        await SubfayPlatform.identify(userId);
         break;
       default:
         showError(error.message);
@@ -378,7 +378,7 @@ function useBalance(productId: string) {
 
   useEffect(() => {
     const loadBalance = async () => {
-      const bal = await InAppPlatform.getBalance(productId);
+      const bal = await SubfayPlatform.getBalance(productId);
       setBalance(bal);
       setLoading(false);
     };
@@ -386,7 +386,7 @@ function useBalance(productId: string) {
     loadBalance();
 
     // Listen for changes
-    const unsubscribe = InAppPlatform.onBalanceChange((pid, newBalance) => {
+    const unsubscribe = SubfayPlatform.onBalanceChange((pid, newBalance) => {
       if (pid === productId) {
         setBalance(newBalance);
       }
@@ -414,20 +414,20 @@ import { SubfayClient } from '@subfay/sdk';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 // Configure with AsyncStorage for persistence
-InAppPlatform.configure({
+SubfayPlatform.configure({
   apiKey: 'pk_live_...',
   storage: AsyncStorage
 });
 
 // iOS Purchase Example (Modern - StoreKit 2 / React Native IAP)
-import * as InAppPurchases from 'react-native-iap';
+import * as SubfayPurchases from 'react-native-iap';
 
 async function purchaseProduct(productId: string) {
   try {
-    const purchase = await InAppPurchases.requestPurchase(productId);
+    const purchase = await SubfayPurchases.requestPurchase(productId);
 
     // RECOMMENDED: Record with transactionId only
-    await InAppPlatform.recordPurchase({
+    await SubfayPlatform.recordPurchase({
       storeType: 'Apple',
       storeTransactionId: purchase.transactionId,
       productId: productId
@@ -435,7 +435,7 @@ async function purchaseProduct(productId: string) {
     });
 
     // LEGACY: If you must use receipt (not recommended)
-    // await InAppPlatform.recordPurchase({
+    // await SubfayPlatform.recordPurchase({
     //   storeType: 'Apple',
     //   storeTransactionId: purchase.transactionId,
     //   productId: productId,
@@ -443,7 +443,7 @@ async function purchaseProduct(productId: string) {
     // });
 
     // Finish the transaction
-    await InAppPurchases.finishTransaction(purchase);
+    await SubfayPurchases.finishTransaction(purchase);
   } catch (error) {
     console.error('Purchase failed:', error);
   }
@@ -469,9 +469,9 @@ import { SubfayClient } from '@subfay/sdk';
 const balance = ref(0);
 
 onMounted(async () => {
-  balance.value = await InAppPlatform.getBalance('coins');
+  balance.value = await SubfayPlatform.getBalance('coins');
 
-  InAppPlatform.onBalanceChange((productId, newBalance) => {
+  SubfayPlatform.onBalanceChange((productId, newBalance) => {
     if (productId === 'coins') {
       balance.value = newBalance;
     }
@@ -480,7 +480,7 @@ onMounted(async () => {
 
 async function buyPowerUp() {
   try {
-    await InAppPlatform.consume('coins', 50, {
+    await SubfayPlatform.consume('coins', 50, {
       reason: 'power_up',
       idempotencyKey: `power_up_${Date.now()}`
     });
@@ -499,12 +499,12 @@ async function buyPowerUp() {
 
 ```typescript
 // ✅ Good - unique, deterministic key
-await InAppPlatform.consume('coins', 50, {
+await SubfayPlatform.consume('coins', 50, {
   idempotencyKey: `game_level_${levelId}_attempt_${attemptId}`
 });
 
 // ❌ Bad - random key, can cause duplicates
-await InAppPlatform.consume('coins', 50, {
+await SubfayPlatform.consume('coins', 50, {
   idempotencyKey: `consume_${Math.random()}`
 });
 ```
@@ -514,7 +514,7 @@ await InAppPlatform.consume('coins', 50, {
 ```typescript
 // ✅ Good - specific error handling
 try {
-  await InAppPlatform.consume('coins', 50);
+  await SubfayPlatform.consume('coins', 50);
 } catch (error) {
   if (error.code === 'INSUFFICIENT_BALANCE') {
     showPurchaseDialog();
@@ -527,7 +527,7 @@ try {
 
 // ❌ Bad - silent failure
 try {
-  await InAppPlatform.consume('coins', 50);
+  await SubfayPlatform.consume('coins', 50);
 } catch (error) {
   // Nothing...
 }
@@ -539,26 +539,26 @@ try {
 // ✅ Good - identify on app start
 async function initializeApp() {
   const userId = await getAuthenticatedUserId();
-  await InAppPlatform.identify(userId);
+  await SubfayPlatform.identify(userId);
   // Now safe to use other SDK methods
 }
 
 // ❌ Bad - calling methods before identify
-await InAppPlatform.getBalance('coins'); // Error: CUSTOMER_NOT_FOUND
+await SubfayPlatform.getBalance('coins'); // Error: CUSTOMER_NOT_FOUND
 ```
 
 ### 4. Use Listeners for Real-time Updates
 
 ```typescript
 // ✅ Good - reactive UI updates
-InAppPlatform.onBalanceChange((productId, newBalance) => {
+SubfayPlatform.onBalanceChange((productId, newBalance) => {
   updateBalanceDisplay(productId, newBalance);
   checkIfCanAffordItems(productId, newBalance);
 });
 
 // ❌ Bad - polling
 setInterval(async () => {
-  const balance = await InAppPlatform.getBalance('coins');
+  const balance = await SubfayPlatform.getBalance('coins');
   updateDisplay(balance);
 }, 5000);
 ```
@@ -579,4 +579,4 @@ setInterval(async () => {
 
 ## License
 
-MIT © InApp Platform
+MIT © Subfay

@@ -1,6 +1,6 @@
 {
   "name": "@subfay/sdk",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "description": "Subfay TypeScript SDK — customers, entitlements, consumable balances and purchase validation",
   "main": "dist/index.js",
   "module": "dist/index.mjs",
