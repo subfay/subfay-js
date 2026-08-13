@@ -210,6 +210,54 @@ export interface CustomerEntitlements {
 }
 
 // ============================================================================
+// Offerings & Paywall
+// ============================================================================
+
+export interface OfferingPlanProduct {
+  storeProductId: string;
+  name: string;
+  description?: string | null;
+  type: string;
+}
+
+export interface OfferingPlan {
+  identifier: string;
+  displayName: string;
+  planType: string;
+  grade: number;
+  position: number;
+  promoBadge?: string | null;
+  promoDescription?: string | null;
+  originalDisplayPrice?: string | null;
+  promoEndDate?: string | null;
+  products: OfferingPlanProduct[];
+}
+
+export interface CurrentPlanInfo {
+  identifier: string;
+  displayName: string;
+  planType: string;
+  grade: number;
+  product?: OfferingPlanProduct | null;
+}
+
+/**
+ * Visual paywall design attached to the current offering. `config` is the raw
+ * JSON string (theme, content, planOverrides) the renderer parses; null when
+ * the offering has no paywall configured.
+ */
+export interface PaywallInfo {
+  template?: string | null;
+  config?: string | null;
+}
+
+export interface CurrentOffering {
+  currentPlan?: CurrentPlanInfo | null;
+  plans: OfferingPlan[];
+  paywall?: PaywallInfo | null;
+}
+
+// ============================================================================
 // Purchase Validation
 // ============================================================================
 

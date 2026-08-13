@@ -86,6 +86,12 @@ export type {
   // Entitlements
   Entitlement,
   CustomerEntitlements,
+  // Offerings & paywall
+  CurrentOffering,
+  CurrentPlanInfo,
+  OfferingPlan,
+  OfferingPlanProduct,
+  PaywallInfo,
   // Purchase validation
   PurchasePlatform,
   ValidatePurchaseRequest,

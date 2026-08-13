@@ -16,6 +16,7 @@ import type {
   GrantBalanceResponse,
   CustomerEntitlements,
   Entitlement,
+  CurrentOffering,
   ValidatePurchaseRequest,
   ValidatePurchaseResponse,
   ExperimentAssignment,
@@ -233,6 +234,31 @@ export class SubfayClient {
   async hasEntitlement(entitlementKey: string): Promise<boolean> {
     const { entitlements } = await this.getEntitlements();
     return entitlements.some((e) => e.key === entitlementKey && e.isActive);
+  }
+
+  // ============================================================================
+  // Offerings
+  // ============================================================================
+
+  /**
+   * Fetches the current offering's plans and, when configured, the visual
+   * paywall design. Authenticates with the publishable API key, so it works
+   * before identify(). Pass a customerId to also get the user's active plan
+   * (for upgrade/downgrade UI).
+   *
+   * Throws NotFoundError when no offering is marked current.
+   */
+  async getCurrentOffering(customerId?: string): Promise<CurrentOffering> {
+    const query = customerId
+      ? `?customerId=${encodeURIComponent(customerId)}`
+      : '';
+
+    return this.request<CurrentOffering>(
+      'GET',
+      `/offerings/current${query}`,
+      undefined,
+      { useApiKey: true }
+    );
   }
 
   // ============================================================================
