@@ -13,8 +13,10 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/ikeskin/in_app.git",
-    "directory": "sdks/typescript"
+    "url": "git+https://github.com/subfay/subfay-js.git"
+  },
+  "bugs": {
+    "url": "https://github.com/subfay/subfay-js/issues"
   },
   "homepage": "https://docs.subfay.com",
   "scripts": {
