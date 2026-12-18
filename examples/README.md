@@ -2,6 +2,10 @@
 
 Runnable code examples demonstrating InApp Platform SDK integration.
 
+> **New:** [`web/`](web/README.md) is a runnable web page with one screen per flow
+> (configure, identify, entitlements, offering, purchase check, balances, experiments).
+> The older `.ts` files below predate the current API.
+
 ## Prerequisites
 
 1. Install the SDK:

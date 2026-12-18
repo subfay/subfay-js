@@ -577,6 +577,12 @@ setInterval(async () => {
 - [GitHub](https://github.com/yourorg/inapp-platform)
 - [Support](https://support.inappplatform.com)
 
+## Sample app
+
+[`examples/web`](examples/web/README.md) is a small web page that runs each flow (configure,
+identify, entitlements, offering, purchase check, balances, experiments) on its own screen, with a
+log of every call.
+
 ## License
 
 MIT © Subfay
